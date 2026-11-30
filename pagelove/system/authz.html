@@ -7,13 +7,14 @@
 <body>
   <h1>Shawty authorization rules</h1>
 
-  <!-- Public: the app shell, its assets, and short-link redirects. -->
+  <!-- Public: the app shell, its assets, short-link redirects, and error pages. -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="*">
     <meta itemprop="resource" content="/">
     <meta itemprop="resource" content="/index.html">
     <meta itemprop="resource" content="/favicon.svg">
     <meta itemprop="resource" content="/assets/*">
+    <meta itemprop="resource" content="/pages/*">
     <meta itemprop="resource" content="/s/*">
     <meta itemprop="method" content="GET">
     <meta itemprop="action" content="Allow">

@@ -58,24 +58,13 @@ export default function (ctx) {
       <script type="module" itemprop="source">
 import LongURL from "urn:LongURL" with { type: "https://pagelove.org/Schema" };
 
-function notFound() {
-  throw {
-    schema_url: "https://pagelove.org/HTTPResponse",
-    status: 404,
-    body: '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Link not found · Shawty</title>' +
-      '<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#fafafa;color:#171717}main{text-align:center;padding:16px}a{color:inherit}</style></head>' +
-      '<body><main><h1>Link not found</h1><p>This short link doesn’t exist or was deleted.</p><p><a href="/">Go to Shawty</a></p></main></body></html>',
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
-  };
-}
-
 export default function (ctx) {
   const code = String(ctx.request.path || "").replace(/^\/s\//, "");
-  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) notFound();
+  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) return;
   const hits = LongURL.search({ code });
-  if (hits.length === 0) notFound();
+  if (hits.length === 0) return;
   const url = String(hits[0].url || "");
-  if (!/^https?:\/\//i.test(url)) notFound();
+  if (!/^https?:\/\//i.test(url)) return;
   // Refuse redirects back to this host's own /s/ paths to prevent loops.
   const hostMatch = /^https?:\/\/([^\/?#\s]+)/i.exec(url);
   const requestHost = String(ctx.request.host || "").toLowerCase().replace(/^www\./, "").replace(/:\d+$/, "");
@@ -83,7 +72,7 @@ export default function (ctx) {
     const targetHost = hostMatch[1].toLowerCase().replace(/^www\./, "").replace(/:\d+$/, "");
     if (targetHost === requestHost) {
       const pathAndAfter = url.slice(url.indexOf(hostMatch[1]) + hostMatch[1].length);
-      if (/^\/s\//.test(pathAndAfter)) notFound();
+      if (/^\/s\//.test(pathAndAfter)) return;
     }
   }
   throw {
