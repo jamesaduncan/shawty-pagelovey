@@ -51,8 +51,18 @@ export default function url(value) {
       <div itemprop="default" itemscope itemtype="https://pagelove.org/JavaScript/Module">
         <script itemprop="source" type="module">
 export default function owner(context) {
-  const auth = context?.request?.auth || {};
-  return auth.username || auth.sub || auth.claims?.sub || '';
+  const sources = [
+    context?.request?.auth,
+    context?.auth,
+    context?.username ? context : null,
+    context,
+  ];
+  for (const auth of sources) {
+    if (!auth || typeof auth !== 'object') continue;
+    const id = auth.username || auth.sub || auth.claims?.sub;
+    if (id) return id;
+  }
+  return '';
 }
         </script>
       </div>
