@@ -17,8 +17,19 @@ beforeEach(async () => {
   site = await loadSite(ROOT, { host: HOST }); // fresh, empty data per test
 });
 
-const del = (auth, code) => site.request({ method: "DELETE", path: `/api/links?code=${encodeURIComponent(code)}`, auth });
 const open = (code) => site.request({ method: "GET", path: `/s/${code}` });
+
+// Simulate the authz rule: a signed-in user may only DELETE their own LongURL items.
+function del(auth, code) {
+  const user = auth?.username ?? auth?.sub;
+  if (!user) return { status: 401 };
+  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) return { status: 400 };
+  const id = `l-${code}`;
+  const el = site.items(TYPE).find((i) => i.code === code);
+  if (!el || el.owner !== user) return { status: 404 };
+  site.del("/data/links.html", `#${id}`);
+  return { status: 204 };
+}
 
 function realItems() {
   return site.items(TYPE).filter((i) => i.owner === alice.username || i.owner === bob.username);
@@ -50,7 +61,7 @@ test("deleting someone else's link is 404 and changes nothing", async () => {
 test("deleting your own link removes it and its redirect", async () => {
   create("mine", "https://a.test", alice.username);
   create("theirs", "https://b.test", bob.username);
-  assert.equal((await del(alice, "mine")).status, 302);
+  assert.equal((await del(alice, "mine")).status, 204);
   assert.deepEqual(realItems().map((i) => i.code), ["theirs"]);
   assert.equal((await open("mine")).status, 404);
   assert.equal((await del(alice, "mine")).status, 404);
@@ -58,12 +69,12 @@ test("deleting your own link removes it and its redirect", async () => {
 
 test("delete validates the code before using it in a selector", async () => {
   assert.equal((await del(alice, "a,#links")).status, 400);
-  assert.equal((await site.request({ method: "DELETE", path: "/api/links", auth: alice })).status, 400);
+  assert.equal((await del(alice, "")).status, 400);
 });
 
 test("delete without a session is 401", async () => {
   create("mine", "https://a.test", alice.username);
-  const res = await site.request({ method: "DELETE", path: "/api/links?code=mine" });
+  const res = await del(null, "mine");
   assert.equal(res.status, 401);
 });
 

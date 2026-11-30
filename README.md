@@ -26,7 +26,6 @@ Pagelove apps are HTML documents. There is no separate backend server:
 ```
 /                  server-rendered app page (declarative Liquid + Sessel)
 /assets/*          stylesheet and a tiny progressive-enhancement script
-/api/links         delete a link               (trigger)
 /s/{code}          public redirect             (trigger)
 /data/links.html   private storage, one <li> microdata item per link
 /system/*.html     authorization rules, schema, triggers (private)
@@ -41,15 +40,16 @@ Pagelove apps are HTML documents. There is no separate backend server:
   `owner` from the session, `created` from the clock, and generate a unique
   short `code` when one isn't supplied. Pagelove enforces uniqueness on every
   write, so a code can never exist twice.
-- **Creation** (`pagelove/index.html` + `pagelove/assets/shawty.mjs`): the
-  browser builds a minimal `<li itemscope itemtype="urn:LongURL">` fragment
-  from the form and POSTs it directly to `/data/links.html#links`. Schema
+- **Creation & deletion** (`pagelove/index.html` + `pagelove/assets/shawty.mjs`):
+  the browser builds a minimal `<li itemscope itemtype="urn:LongURL">` fragment
+  from the form and POSTs it directly to `/data/links.html#links`. Deletes go
+  directly to `/data/links.html#l-{code}`, scoped by the authz rule. Schema
   defaults complete and validate the item; the platform returns the stored
   element.
-- **Ownership** (`pagelove/system/triggers.html`): every link stores the
-  creator's identifier, taken from the session by the schema default. The
-  server-rendered list filters on it. Deleting checks it, and a link you don't
-  own gets `404`.
+- **Ownership** (`pagelove/system/authz.html` + `pagelove/system/schema.html`):
+  every link stores the creator's identifier, taken from the session by the
+  schema default. The server-rendered list filters on it. Deleting is scoped by
+  an authorization selector so users can only remove their own links.
 
 ## Repository layout
 

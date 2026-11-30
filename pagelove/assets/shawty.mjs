@@ -77,3 +77,38 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   copy(button, button.dataset.copy);
 });
+
+// Delete buttons: send a direct DELETE to the data document for the user's own link.
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-delete]");
+  if (!button) return;
+  const code = button.dataset.delete;
+  if (!code) return;
+  if (!confirm("Delete this short link?")) return;
+  button.disabled = true;
+  try {
+    const res = await fetch(`/data/links.html#l-${encodeURIComponent(code)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+      headers: { "Accept": "text/html" },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const message = doc.querySelector('[itemprop="message"]')?.textContent || `Request failed (${res.status})`;
+      throw new Error(message);
+    }
+    const li = document.getElementById(`l-${CSS.escape(code)}`);
+    if (li) {
+      li.remove();
+      const list = document.querySelector(".links");
+      if (list && list.children.length === 0) {
+        const container = document.getElementById("links-container");
+        if (container) container.innerHTML = '<p class="empty">No links yet. Shorten your first URL above.</p>';
+      }
+    }
+  } catch (err) {
+    alert(err.message);
+    button.disabled = false;
+  }
+});

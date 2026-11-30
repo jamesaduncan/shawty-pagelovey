@@ -24,13 +24,10 @@ Feature: Access rules on the live host
       | /system/triggers.html |
       | /anything-else.html   |
 
-  Scenario Outline: the delete API needs a session
+  Scenario: anonymous direct delete is refused
     Given I am anonymous
-    When I <method> "/api/links"
-    Then the status is 401
-    Examples:
-      | method |
-      | DELETE |
+    When I DELETE "/data/links.html#l-{{run}}"
+    Then the status is one of "401, 403"
 
   Scenario: anonymous create is refused
     Given I am anonymous

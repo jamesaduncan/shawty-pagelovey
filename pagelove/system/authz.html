@@ -38,11 +38,12 @@
     <meta itemprop="action" content="Allow">
   </div>
 
-  <!-- Signed-in users: delete their own links through the delete trigger. -->
+  <!-- Signed-in users: delete their own links directly from the data document. -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/api/links">
+    <meta itemprop="resource" content="/data/links.html">
     <meta itemprop="method" content="DELETE">
+    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
     <meta itemprop="action" content="Allow">
   </div>
 </body>

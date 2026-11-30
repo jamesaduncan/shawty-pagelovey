@@ -4,7 +4,7 @@ Feature: Signed-in link management
 
   Background:
     Given I am signed in as "alice"
-    And afterwards I DELETE "/api/links?code={{run}}"
+    And afterwards I DELETE "/data/links.html#l-{{run}}"
 
   Scenario: create, list, follow and delete a custom link
     When I POST to "/data/links.html" with HTML:
@@ -21,8 +21,8 @@ Feature: Signed-in link management
     And the header "Location" is "https://example.com/{{run}}"
     And the header "Referrer-Policy" is "no-referrer"
     Given I am signed in as "alice"
-    When I DELETE "/api/links?code={{run}}"
-    Then the status is 302
+    When I DELETE "/data/links.html#l-{{run}}"
+    Then the status is one of "204, 200"
     Given I am anonymous
     When I GET "/s/{{run}}"
     Then the status is 404
@@ -34,7 +34,7 @@ Feature: Signed-in link management
       """
     Then the status is 206
     When I remember the itemprop "code" as "code"
-    And afterwards I DELETE "/api/links?code={{saved.code}}"
+    And afterwards I DELETE "/data/links.html#l-{{saved.code}}"
     Then the body contains "https://example.com/{{run}}/random"
 
   Scenario: a taken code is refused
@@ -70,5 +70,5 @@ Feature: Signed-in link management
       | not a url           |
 
   Scenario: you can't delete a code you don't own
-    When I DELETE "/api/links?code=nobody-owns-{{run}}"
-    Then the status is 404
+    When I DELETE "/data/links.html#l-nobody-owns-{{run}}"
+    Then the status is one of "403, 404"

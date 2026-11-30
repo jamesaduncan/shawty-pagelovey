@@ -7,45 +7,6 @@
 <body>
   <h1>Shawty triggers</h1>
 
-  <!-- Delete a link. Ownership is verified server-side before removing. -->
-  <div itemscope itemtype="https://pagelove.org/Trigger">
-    <meta itemprop="resource" content="/api/links">
-    <meta itemprop="method" content="DELETE">
-    <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-      <script type="module" itemprop="source">
-import LongURL from "urn:LongURL" with { type: "https://pagelove.org/Schema" };
-
-const DATA = "/data/links.html";
-const CODE_RE = /^[A-Za-z0-9_-]{3,32}$/;
-
-function str(v) { return typeof v === "string" ? v : (v == null ? "" : String(v)); }
-function currentUser(ctx) {
-  const a = ctx.request.auth || {};
-  const c = a.claims || {};
-  const sub = str(a.username || a.sub || c.sub);
-  return sub ? { sub } : null;
-}
-
-export default function (ctx) {
-  const user = currentUser(ctx);
-  if (!user) {
-    throw { schema_url: "https://pagelove.org/HTTPResponse", status: 401, body: "Please sign in first.", headers: { "Content-Type": "text/plain; charset=utf-8" } };
-  }
-  const q = ctx.request.query || {};
-  const code = str(q.code);
-  if (!CODE_RE.test(code)) {
-    throw { schema_url: "https://pagelove.org/HTTPResponse", status: 400, body: "Missing or invalid code.", headers: { "Content-Type": "text/plain; charset=utf-8" } };
-  }
-  if (LongURL.search({ code, owner: user.sub }).length === 0) {
-    throw { schema_url: "https://pagelove.org/HTTPResponse", status: 404, body: "Link not found.", headers: { "Content-Type": "text/plain; charset=utf-8" } };
-  }
-  Pagelove.DELETE(DATA, "#l-" + code);
-  throw { schema_url: "https://pagelove.org/HTTPResponse", status: 302, body: "", headers: { "Location": "/", "Cache-Control": "private, no-store" } };
-}
-      </script>
-    </div>
-  </div>
-
   <!-- Public redirect: GET /s/{code} → 302 to the stored URL. -->
   <div itemscope itemtype="https://pagelove.org/Trigger">
     <meta itemprop="resource" content="/s/*">
