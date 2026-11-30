@@ -85,5 +85,23 @@ export default function (ctx) {
       </script>
     </div>
   </div>
+
+  <!-- Fallback 404 for /s/* when no link matched. Loads the body from /pages/404.html. -->
+  <div itemscope itemtype="https://pagelove.org/Trigger">
+    <meta itemprop="resource" content="/s/*">
+    <meta itemprop="method" content="GET">
+    <div itemprop="action" itemscope itemtype="https://pagelove.org/Sessel">
+      <script itemprop="expr" type="text/sessel">
+        @schema Context url("https://pagelove.org/Context");
+        @schema HTTPResponse url("https://pagelove.org/HTTPResponse");
+        let page = (${html} from "/pages/404.html").first().document();
+        throw new HTTPResponse {
+          status: 404;
+          body: page;
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" };
+        };
+      </script>
+    </div>
+  </div>
 </body>
 </html>
