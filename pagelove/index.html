@@ -6,14 +6,14 @@
   <title>Shawty — Long links, made shawty.</title>
   <link rel="stylesheet" href="/assets/shawty.css">
 </head>
-<body>
+<body p:template="text/liquid">
   <div class="page">
     <header>
       <a class="brand" href="/" aria-label="Shawty home">
         <span class="brand-icon" aria-hidden="true">&#x2197;</span>
         <span>Shawty</span>
       </a>
-      <nav class="account" aria-label="Account" p:template="text/liquid">
+      <nav class="account" aria-label="Account">
         {% if request.auth.username %}
           {% assign user_name = request.auth.claims.name | default: "Member" %}
           {% assign user_email = request.auth.claims.email | default: "" %}
@@ -33,7 +33,7 @@
       </nav>
     </header>
 
-    <section class="hero" p:template="text/liquid">
+    <section class="hero">
       <h1>Long links, made shawty.</h1>
       <p>Paste a URL, get a short link you can share anywhere.</p>
     </section>
@@ -75,7 +75,7 @@
           <p>Everything you've shortened, newest first.</p>
         </div>
         <div class="card-body">
-          <div id="links-container" r:links="[itemtype~='urn:LongURL']" p:template="text/liquid">
+          <div id="links-container" r:links="[itemtype~='urn:LongURL']">
             {% assign ordered = links | where: "owner", request.auth.username | sort: "created" | reverse %}
             {% if ordered.size == 0 %}
               <p class="empty">No links yet. Shorten your first URL above.</p>
