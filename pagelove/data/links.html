@@ -6,5 +6,17 @@
 </head>
 <body>
   <ul id="links"></ul>
+
+  <!-- Only LongURL microdata items may live under #links. -->
+  <div itemscope itemtype="https://pagelove.org/ShapeConstraint" hidden>
+    <meta itemprop="resource" content="/data/links.html">
+    <meta itemprop="selector" content="#links">
+    <code itemprop="permit">ul#links</code>
+    <code itemprop="permit">li[id][itemscope][itemtype~='urn:LongURL']</code>
+    <code itemprop="permit">meta[itemprop='code'][content]</code>
+    <code itemprop="permit">meta[itemprop='url'][content]</code>
+    <code itemprop="permit">meta[itemprop='owner'][content]</code>
+    <code itemprop="permit">meta[itemprop='created'][content]</code>
+  </div>
 </body>
 </html>
