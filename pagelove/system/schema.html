@@ -17,7 +17,14 @@
       <meta itemprop="cardinality" content="1..1">
       <meta itemprop="unique" content="true">
       <meta itemprop="@key" content="true">
-      <meta itemprop="description" content="The public short code. Leave it out and the platform generates one.">
+      <meta itemprop="description" content="The public short code. Leave it out and the platform generates one. Custom codes must be 3–32 letters, numbers, dashes or underscores.">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function code(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value);
+}
+        </script>
+      </div>
     </div>
 
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
