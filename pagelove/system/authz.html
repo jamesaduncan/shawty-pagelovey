@@ -6,11 +6,8 @@
 </head>
 <body>
   <h1>Shawty authorization rules</h1>
-  <p>The host's default GET mode is <code>deny</code>: anything not opened here
-     (including <code>/data/*</code> and <code>/system/*</code>) is private.
-     All link data is written by server triggers, never directly by browsers.</p>
 
-  <!-- Public: the app shell, its assets, the session probe, and short-link redirects. -->
+  <!-- Public: the app shell, its assets, and short-link redirects. -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="*">
     <meta itemprop="resource" content="/">
@@ -18,17 +15,23 @@
     <meta itemprop="resource" content="/favicon.svg">
     <meta itemprop="resource" content="/assets/*">
     <meta itemprop="resource" content="/s/*">
-    <meta itemprop="resource" content="/api/me">
     <meta itemprop="method" content="GET">
     <meta itemprop="action" content="Allow">
   </div>
 
-  <!-- Signed-in users only: list, create and delete their own links. -->
+  <!-- Signed-in users: append new links directly to the private data document. -->
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
+    <meta itemprop="actor" content="users">
+    <meta itemprop="resource" content="/data/links.html">
+    <meta itemprop="method" content="POST">
+    <meta itemprop="selector" content="#links">
+    <meta itemprop="action" content="Allow">
+  </div>
+
+  <!-- Signed-in users: delete their own links through the delete trigger. -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="users">
     <meta itemprop="resource" content="/api/links">
-    <meta itemprop="method" content="GET">
-    <meta itemprop="method" content="POST">
     <meta itemprop="method" content="DELETE">
     <meta itemprop="action" content="Allow">
   </div>

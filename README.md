@@ -24,61 +24,57 @@ Live at <https://grin-veil-8450.onpagelove.com>.
 Pagelove apps are HTML documents. There is no separate backend server:
 
 ```
-/                  React front end (static build of web/)
-/api/me            JSON session probe         (trigger)
-/api/links         list / create / delete     (trigger)
-/s/{code}          public redirect            (trigger)
+/                  server-rendered app page (declarative Liquid + Sessel)
+/assets/*          stylesheet and a tiny progressive-enhancement script
+/api/links         delete a link               (trigger)
+/s/{code}          public redirect             (trigger)
 /data/links.html   private storage, one <li> microdata item per link
 /system/*.html     authorization rules, schema, triggers (private)
 ```
 
 - **Access** (`pagelove/system/authz.html`): the host denies unmatched GETs,
-  so only the app shell, assets, `/api/me` and `/s/*` are public. `/api/links`
-  is open to signed-in users only. Nothing allows direct access to `/data` or
-  `/system`.
-- **Data model** (`pagelove/system/schema.html`): a `ShortLink` has `code`
-  (`unique`), `url`, `owner` and `created`. Pagelove enforces uniqueness on
-  every write, so a code can never exist twice, even when two people claim it at
-  the same moment.
+  so only the app shell, assets and `/s/*` are public. Signed-in users may
+  append new `urn:LongURL` items to `#links` in `/data/links.html`. Nothing
+  allows direct access to `/system`.
+- **Data model** (`pagelove/system/schema.html`): a `LongURL` has `code`
+  (`unique`, `@key`), `url`, `owner` and `created`. Dynamic defaults fill in
+  `owner` from the session, `created` from the clock, and generate a unique
+  short `code` when one isn't supplied. Pagelove enforces uniqueness on every
+  write, so a code can never exist twice.
+- **Creation** (`pagelove/index.html` + `pagelove/assets/shawty.mjs`): the
+  browser builds a minimal `<li itemscope itemtype="urn:LongURL">` fragment
+  from the form and POSTs it directly to `/data/links.html#links`. Schema
+  defaults complete and validate the item; the platform returns the stored
+  element.
 - **Ownership** (`pagelove/system/triggers.html`): every link stores the
-  creator's Google subject ID, taken from the session (never from the request).
-  Lists filter on it. Deleting checks it, and a link you don't own gets `404`.
-  The owner is never included in API responses.
+  creator's identifier, taken from the session by the schema default. The
+  server-rendered list filters on it. Deleting checks it, and a link you don't
+  own gets `404`.
 
 ## Repository layout
 
 ```
 pagelove/   files deployed to the host, mirroring their site paths
-  system/   authz.html, schema.html, triggers.html
+  assets/   shawty.css, shawty.mjs
   data/     links.html (an empty container; live data lives only on the host)
-web/        front end: Vite, React 19, TypeScript, Tailwind v4, shadcn (base-nova)
+  system/   authz.html, schema.html, triggers.html
+  index.html the app page
 tests/      unit tests (offline trigger harness) and Cucumber end-to-end tests
 ```
-
-## Front end
-
-```bash
-cd web
-npm install
-npm run dev      # UI at http://localhost:5173
-npm run build    # writes web/dist/
-```
-
-The dev server only serves the UI. `/api/*` and sign-in exist only on the
-Pagelove host, so test signed-in features against a deployed site.
 
 ## Tests
 
 ```bash
 cd tests
 npm install
-npm run test:unit   # 37 offline tests of the triggers, about 0.2s
+npm run test:unit   # offline tests of the triggers, about 0.2s
 npm run test:e2e    # Cucumber against the live host
 ```
 
 - **Unit tests** run `triggers.html` in Node, using a harness that fakes
   Pagelove's storage and enforces the schema's `unique` rules. They cover
-  validation, ownership, status codes, escaping and redirects.
+  delete ownership, status codes, and redirects. Schema defaults and the
+  document-native POST path are exercised by end-to-end tests.
 - **End-to-end tests** check the real platform: public and private paths,
   access rules, concurrent duplicate codes, and isolation between users.
   Scenarios that need a login are skipped until you save one for each

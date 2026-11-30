@@ -7,29 +7,62 @@
 <body>
   <h1>Shawty schema</h1>
   <div itemscope itemtype="https://pagelove.org/Schema">
-    <meta itemprop="type" content="https://grin-veil-8450.onpagelove.com/schema/ShortLink">
-    <meta itemprop="name" content="ShortLink">
-    <meta itemprop="description" content="A short code that redirects to a long URL, owned by one signed-in user.">
+    <meta itemprop="type" content="urn:LongURL">
+    <meta itemprop="name" content="LongURL">
+    <meta itemprop="description" content="A long URL shortened to a unique code, owned by the signed-in user who created it.">
+
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="code">
       <meta itemprop="type" content="https://schema.host/Text">
       <meta itemprop="cardinality" content="1..1">
       <meta itemprop="unique" content="true">
+      <meta itemprop="@key" content="true">
+      <meta itemprop="description" content="The public short code. Leave it out and the platform generates one.">
     </div>
+
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="url">
-      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="type" content="https://schema.host/URL">
       <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="A valid http(s) URL to redirect to.">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function url(value) {
+  if (typeof value !== 'string') return false;
+  const url = value.trim();
+  return /^https?:\/\//i.test(url) && url.length > 0 && url.length <= 32768;
+}
+        </script>
+      </div>
     </div>
+
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="owner">
       <meta itemprop="type" content="https://schema.host/Text">
       <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="The creator's subject identifier, set automatically from the session.">
+      <div itemprop="default" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function owner(context) {
+  const auth = context?.request?.auth || {};
+  return auth.username || auth.sub || auth.claims?.sub || '';
+}
+        </script>
+      </div>
     </div>
+
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="created">
-      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="type" content="https://schema.host/DateTime">
       <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="description" content="Creation timestamp, set automatically.">
+      <div itemprop="default" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function created() {
+  return new Date().toISOString();
+}
+        </script>
+      </div>
     </div>
   </div>
 </body>
