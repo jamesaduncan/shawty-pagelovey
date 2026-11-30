@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:p="https://pagelove.org/1.0" xmlns:r="https://pagelove.org/Binding/CSS" xmlns:e="https://pagelove.org/Binding/Sessel">
+<html lang="en" xmlns:p="https://pagelove.org/1.0" xmlns:r="https://pagelove.org/Binding/CSS">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,8 +75,8 @@
           <p>Everything you've shortened, newest first.</p>
         </div>
         <div class="card-body">
-          <div id="links-container" e:myLinks="request.auth.username ? ${[itemtype~='urn:LongURL']:has([itemprop='owner']:value-equals(request.auth.username))} : []" p:template="text/liquid">
-            {% assign ordered = myLinks | sort: "created" | reverse %}
+          <div id="links-container" r:links="[itemtype~='urn:LongURL']" p:template="text/liquid">
+            {% assign ordered = links | where: "owner", request.auth.username | sort: "created" | reverse %}
             {% if ordered.size == 0 %}
               <p class="empty">No links yet. Shorten your first URL above.</p>
             {% else %}
