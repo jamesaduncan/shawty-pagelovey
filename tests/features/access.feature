@@ -12,13 +12,6 @@ Feature: Access rules on the live host
       | /index.html  |
       | /favicon.svg |
 
-  Scenario: the session probe says signed out
-    Given I am anonymous
-    When I GET "/api/me"
-    Then the status is 200
-    And the JSON "signedIn" is "false"
-    And the header "Cache-Control" contains "no-store"
-
   Scenario Outline: internal documents stay private
     Given I am anonymous
     When I GET "<path>"
@@ -31,24 +24,23 @@ Feature: Access rules on the live host
       | /system/triggers.html |
       | /anything-else.html   |
 
-  Scenario Outline: the links API needs a session
+  Scenario Outline: the delete API needs a session
     Given I am anonymous
     When I <method> "/api/links"
     Then the status is 401
     Examples:
       | method |
-      | GET    |
       | DELETE |
 
   Scenario: anonymous create is refused
     Given I am anonymous
-    When I POST to "/api/links" with JSON:
+    When I POST to "/data/links.html" with HTML:
       """
-      {"url": "https://example.com/{{run}}"}
+      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/{{run}}"></li>
       """
-    Then the status is 401
+    Then the status is one of "401, 403"
 
-  Scenario: anonymous visitors can't write data documents directly
+  Scenario: anonymous visitors can't write data documents directly without a selector
     Given I am anonymous
     When I POST to "/data/links.html" with JSON:
       """

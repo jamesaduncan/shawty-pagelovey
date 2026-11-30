@@ -5,15 +5,15 @@ Feature: Users are isolated from each other
   Scenario: bob can't see or delete alice's link, but can follow it
     Given I am signed in as "alice"
     And afterwards I DELETE "/api/links?code={{run}}"
-    When I POST to "/api/links" with JSON:
+    When I POST to "/data/links.html" with HTML:
       """
-      {"url": "https://example.com/{{run}}", "code": "{{run}}"}
+      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/{{run}}"><meta itemprop="code" content="{{run}}"></li>
       """
-    Then the status is 201
+    Then the status is 206
     Given I am signed in as "bob"
-    When I GET "/api/links"
+    When I GET "/"
     Then the status is 200
-    And the JSON list "links" has no item with "code" = "{{run}}"
+    And the body does not contain "/s/{{run}}"
     When I DELETE "/api/links?code={{run}}"
     Then the status is 404
     Given I am anonymous

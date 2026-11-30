@@ -37,8 +37,17 @@ When(/^I (POST|PUT|PATCH) to "([^"]+)" with JSON:$/, async function (method, pat
   this.last = await this.http(method, path, { json: doc });
 });
 
+When(/^I (POST|PUT|PATCH) to "([^"]+)" with HTML:$/, async function (method, path, doc) {
+  this.last = await this.http(method, path, { html: doc, headers: { "Range": "selector=#links; placement=prepend" } });
+});
+
 When(/^I (POST|PUT|PATCH) to "([^"]+)" (\d+) times at once with JSON:$/, async function (method, path, n, doc) {
   this.responses = await Promise.all(Array.from({ length: Number(n) }, () => this.http(method, path, { json: doc })));
+  this.last = this.responses.find((r) => r.status < 300) ?? this.responses[0];
+});
+
+When(/^I (POST|PUT|PATCH) to "([^"]+)" (\d+) times at once with HTML:$/, async function (method, path, n, doc) {
+  this.responses = await Promise.all(Array.from({ length: Number(n) }, () => this.http(method, path, { html: doc, headers: { "Range": "selector=#links; placement=prepend" } })));
   this.last = this.responses.find((r) => r.status < 300) ?? this.responses[0];
 });
 
@@ -46,6 +55,13 @@ When("I remember {string} as {string}", function (jsonPath, name) {
   const v = jsonPath.split(".").reduce((o, k) => o?.[k], this.last?.json);
   assert.notEqual(v, undefined, `No ${jsonPath} in last response: ${this.last?.text?.slice(0, 200)}`);
   this.saved[name] = v;
+});
+
+When("I remember the itemprop {string} as {string}", function (prop, name) {
+  const re = new RegExp(`<meta[^>]*itemprop="${prop}"[^>]*content="([^"]*)"`);
+  const m = re.exec(this.last?.text ?? "");
+  assert.ok(m, `No itemprop="${prop}" in last response: ${this.last?.text?.slice(0, 200)}`);
+  this.saved[name] = m[1];
 });
 
 Given(/^afterwards I (DELETE|POST|PUT) "([^"]+)"$/, function (method, path) {
@@ -83,6 +99,10 @@ Then("the header {string} contains {string}", function (name, value) {
 
 Then("the body contains {string}", function (text) {
   assert.ok(this.last.text.includes(this.interpolate(text)), `Body: ${this.last.text.slice(0, 300)}`);
+});
+
+Then("the body does not contain {string}", function (text) {
+  assert.ok(!this.last.text.includes(this.interpolate(text)), `Body: ${this.last.text.slice(0, 300)}`);
 });
 
 Then("the JSON {string} is {string}", function (path, value) {

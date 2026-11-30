@@ -63,7 +63,7 @@ class PageloveWorld extends World {
     });
   }
 
-  async http(method, path, { json, headers = {} } = {}) {
+  async http(method, path, { json, html, headers = {} } = {}) {
     const url = new URL(BASE_URL + this.interpolate(path));
     if (method === "GET" || method === "HEAD") url.searchParams.set("cb", Date.now().toString(36) + this.run);
     const h = { Accept: "application/json, text/html;q=0.9", ...headers };
@@ -72,6 +72,9 @@ class PageloveWorld extends World {
     if (json !== undefined) {
       h["Content-Type"] = "application/json";
       body = typeof json === "string" ? this.interpolate(json) : JSON.stringify(json);
+    } else if (html !== undefined) {
+      h["Content-Type"] = "text/html";
+      body = this.interpolate(html);
     }
     const res = await fetch(url, { method, headers: h, body, redirect: "manual", cache: "no-store" });
     const text = await res.text();
