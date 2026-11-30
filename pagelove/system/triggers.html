@@ -57,36 +57,50 @@ export default function (ctx) {
     <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
       <script type="module" itemprop="source">
 import LongURL from "urn:LongURL" with { type: "https://pagelove.org/Schema" };
-import notFoundBody from "/assets/404-body.mjs";
+
+const notFoundBody = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link not found · Shawty</title>
+  <link rel="stylesheet" href="/assets/shawty.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="/" aria-label="Shawty home">
+        <span class="brand-icon" aria-hidden="true">&#x2197;</span>
+        <span>Shawty</span>
+      </a>
+    </header>
+    <main class="card">
+      <div class="card-body sign-in">
+        <h1>Link not found</h1>
+        <p>This short link doesn’t exist or was deleted.</p>
+        <p><a class="button" href="/">Go to Shawty</a></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>`;
+
+function notFound() {
+  throw {
+    schema_url: "https://pagelove.org/HTTPResponse",
+    status: 404,
+    body: notFoundBody,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
+  };
+}
 
 export default function (ctx) {
   const code = String(ctx.request.path || "").replace(/^\/s\//, "");
-  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) {
-    throw {
-      schema_url: "https://pagelove.org/HTTPResponse",
-      status: 404,
-      body: notFoundBody,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
-    };
-  }
+  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) notFound();
   const hits = LongURL.search({ code });
-  if (hits.length === 0) {
-    throw {
-      schema_url: "https://pagelove.org/HTTPResponse",
-      status: 404,
-      body: notFoundBody,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
-    };
-  }
+  if (hits.length === 0) notFound();
   const url = String(hits[0].url || "");
-  if (!/^https?:\/\//i.test(url)) {
-    throw {
-      schema_url: "https://pagelove.org/HTTPResponse",
-      status: 404,
-      body: notFoundBody,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
-    };
-  }
+  if (!/^https?:\/\//i.test(url)) notFound();
   // Refuse redirects back to this host's own /s/ paths to prevent loops.
   const hostMatch = /^https?:\/\/([^\/?#\s]+)/i.exec(url);
   const requestHost = String(ctx.request.host || "").toLowerCase().replace(/^www\./, "").replace(/:\d+$/, "");
@@ -94,14 +108,7 @@ export default function (ctx) {
     const targetHost = hostMatch[1].toLowerCase().replace(/^www\./, "").replace(/:\d+$/, "");
     if (targetHost === requestHost) {
       const pathAndAfter = url.slice(url.indexOf(hostMatch[1]) + hostMatch[1].length);
-      if (/^\/s\//.test(pathAndAfter)) {
-        throw {
-          schema_url: "https://pagelove.org/HTTPResponse",
-          status: 404,
-          body: notFoundBody,
-          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" },
-        };
-      }
+      if (/^\/s\//.test(pathAndAfter)) notFound();
     }
   }
   throw {
