@@ -13,12 +13,19 @@
     <meta itemprop="method" content="POST">
     <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
       <script type="module" itemprop="source">
-function esc(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function injectOwner(body, owner) {
+  const doc = new DOMParser().parseFromString(body, "text/html");
+  const item = doc.body.querySelector("li[itemscope][itemtype~='urn:LongURL']");
+  if (!item) return body;
+
+  let meta = item.querySelector("meta[itemprop='owner']");
+  if (!meta) {
+    meta = doc.createElement("meta");
+    meta.setAttribute("itemprop", "owner");
+    item.appendChild(meta);
+  }
+  meta.setAttribute("content", owner);
+  return item.outerHTML;
 }
 
 export default function (ctx) {
@@ -34,14 +41,7 @@ export default function (ctx) {
   }
 
   const rawBody = ctx.request.rawBody || ctx.request.body || '';
-  const ownerMeta = `<meta itemprop="owner" content="${esc(owner)}">`;
-
-  let body = rawBody;
-  if (/itemprop=["']owner["']/.test(body)) {
-    body = body.replace(/<meta[^>]*itemprop=["']owner["'][^>]*>/i, ownerMeta);
-  } else {
-    body = body.replace(/(<li\b[^>]*>)/i, `$1${ownerMeta}`);
-  }
+  const body = injectOwner(rawBody, owner);
 
   ctx.request.rawBody = body;
   ctx.request.body = body;

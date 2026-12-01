@@ -17,7 +17,10 @@
 
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { parseHTML } from "linkedom";
+import { parseHTML, DOMParser } from "linkedom";
+
+// Triggers may use browser DOM APIs such as DOMParser.
+globalThis.DOMParser = DOMParser;
 
 const SCHEMA_IMPORT =
   /import\s+(\w+)\s+from\s+(["'])([^"']+)\2\s+with\s*\{\s*type\s*:\s*(["'])https:\/\/pagelove\.org\/Schema\4\s*\}\s*;?/g;

@@ -1,17 +1,29 @@
 const COPY_FEEDBACK_MS = 1500;
 const copyTimers = new WeakMap();
 
-function esc(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function setStatus(el, message, type = "") {
   el.textContent = message;
   el.className = "status" + (type ? ` ${type}` : "");
+}
+
+function createLongURLItem(url, code) {
+  const li = document.createElement("li");
+  li.setAttribute("itemscope", "");
+  li.setAttribute("itemtype", "urn:LongURL");
+
+  const urlMeta = document.createElement("meta");
+  urlMeta.setAttribute("itemprop", "url");
+  urlMeta.setAttribute("content", url);
+  li.appendChild(urlMeta);
+
+  if (code) {
+    const codeMeta = document.createElement("meta");
+    codeMeta.setAttribute("itemprop", "code");
+    codeMeta.setAttribute("content", code);
+    li.appendChild(codeMeta);
+  }
+
+  return li;
 }
 
 async function copy(button, text) {
@@ -47,9 +59,7 @@ if (form) {
 
     const url = form.url.value.trim();
     const code = form.code.value.trim();
-    let body = `<li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="${esc(url)}">`;
-    if (code) body += `<meta itemprop="code" content="${esc(code)}">`;
-    body += "</li>";
+    const body = createLongURLItem(url, code).outerHTML;
 
     try {
       const res = await fetch("/data/links.html", {
@@ -109,7 +119,12 @@ document.addEventListener("click", async (event) => {
       const list = document.querySelector(".links");
       if (list && list.children.length === 0) {
         const container = document.getElementById("links-container");
-        if (container) container.innerHTML = '<p class="empty">No links yet. Shorten your first URL above.</p>';
+        if (container) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No links yet. Shorten your first URL above.";
+          container.replaceChildren(empty);
+        }
       }
     }
   } catch (err) {

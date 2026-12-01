@@ -4,6 +4,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { parseHTML } from "linkedom";
 import { loadSite } from "../support/harness.mjs";
 
 const ROOT = process.env.PAGELOVE_ROOT ?? fileURLToPath(new URL("../../pagelove/", import.meta.url));
@@ -36,12 +37,18 @@ function realItems() {
 }
 
 function itemHtml({ code, url, owner, created }) {
-  return `<li id="l-${code}" itemscope itemtype="${TYPE}">
-    <meta itemprop="code" content="${code}">
-    <meta itemprop="url" content="${url}">
-    <meta itemprop="owner" content="${owner}">
-    <meta itemprop="created" content="${created}">
-  </li>`;
+  const doc = parseHTML("").document;
+  const li = doc.createElement("li");
+  li.id = `l-${code}`;
+  li.setAttribute("itemscope", "");
+  li.setAttribute("itemtype", TYPE);
+  for (const [prop, value] of [["code", code], ["url", url], ["owner", owner], ["created", created]]) {
+    const meta = doc.createElement("meta");
+    meta.setAttribute("itemprop", prop);
+    meta.setAttribute("content", value);
+    li.appendChild(meta);
+  }
+  return li;
 }
 
 function create(code, url, owner, created = "2026-01-01T00:00:00.000Z") {
@@ -100,7 +107,7 @@ test("unknown or malformed codes get the HTML 404 page", async () => {
 
 test("redirect refuses a stored non-http URL (defense in depth)", async () => {
   site.post(
-    `<li id="l-evil" itemscope itemtype="${TYPE}"><meta itemprop="code" content="evil"><meta itemprop="url" content="javascript:alert(1)"><meta itemprop="owner" content="x"><meta itemprop="created" content="1"></li>`,
+    itemHtml({ code: "evil", url: "javascript:alert(1)", owner: "x", created: "1" }),
     "/data/links.html", "#links"
   );
   assert.equal((await open("evil")).status, 404);
