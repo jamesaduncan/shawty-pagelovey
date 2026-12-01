@@ -1,7 +1,5 @@
-const ICONS = {
-  copy: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
-  check: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M20 6 9 17l-5-5"/></svg>',
-};
+const COPY_FEEDBACK_MS = 1500;
+const copyTimers = new WeakMap();
 
 function esc(s) {
   return String(s)
@@ -19,9 +17,16 @@ function setStatus(el, message, type = "") {
 async function copy(button, text) {
   try {
     await navigator.clipboard.writeText(text);
-    const original = button.innerHTML;
-    button.innerHTML = ICONS.check;
-    setTimeout(() => (button.innerHTML = original), 1500);
+    button.classList.add("is-copied");
+    const previous = copyTimers.get(button);
+    if (previous) clearTimeout(previous);
+    copyTimers.set(
+      button,
+      setTimeout(() => {
+        button.classList.remove("is-copied");
+        copyTimers.delete(button);
+      }, COPY_FEEDBACK_MS)
+    );
   } catch {
     button.setAttribute("aria-label", "Couldn't copy");
   }

@@ -419,6 +419,36 @@ header {
   vertical-align: middle;
 }
 
+.copy-button {
+  position: relative;
+}
+
+.copy-button .copy-icon,
+.copy-button .check-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: opacity 0.15s ease;
+}
+
+.copy-button .check-icon {
+  opacity: 0;
+}
+
+.copy-button.is-copied .copy-icon {
+  opacity: 0;
+}
+
+.copy-button.is-copied .check-icon {
+  opacity: 1;
+  animation: check-flash 1.5s forwards;
+}
+
+@keyframes check-flash {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .sign-in {
   display: flex;
   flex-direction: column;
