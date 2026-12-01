@@ -17,16 +17,16 @@ function injectOwner(body, owner) {
   const html = String(body || "").trim();
   if (!html) return html;
 
-  // Use a <template> for parsing so we don't depend on DOMParser creating a
-  // body for an HTML fragment (some runtimes return a document without one).
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  const item = template.content.querySelector("li[itemscope][itemtype~='urn:LongURL']");
+  // Parse with DOMParser but query the document directly, because some
+  // runtimes expose DOMParser without a global `document` and without a
+  // `body` property on the parsed document.
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const item = doc.querySelector("li[itemscope][itemtype~='urn:LongURL']");
   if (!item) return html;
 
   let meta = item.querySelector("meta[itemprop='owner']");
   if (!meta) {
-    meta = document.createElement("meta");
+    meta = doc.createElement("meta");
     meta.setAttribute("itemprop", "owner");
     item.appendChild(meta);
   }
