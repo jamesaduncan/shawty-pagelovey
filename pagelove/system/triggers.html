@@ -14,13 +14,19 @@
     <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
       <script type="module" itemprop="source">
 function injectOwner(body, owner) {
-  const doc = new DOMParser().parseFromString(body, "text/html");
-  const item = doc.body.querySelector("li[itemscope][itemtype~='urn:LongURL']");
-  if (!item) return body;
+  const html = String(body || "").trim();
+  if (!html) return html;
+
+  // Use a <template> for parsing so we don't depend on DOMParser creating a
+  // body for an HTML fragment (some runtimes return a document without one).
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const item = template.content.querySelector("li[itemscope][itemtype~='urn:LongURL']");
+  if (!item) return html;
 
   let meta = item.querySelector("meta[itemprop='owner']");
   if (!meta) {
-    meta = doc.createElement("meta");
+    meta = document.createElement("meta");
     meta.setAttribute("itemprop", "owner");
     item.appendChild(meta);
   }
