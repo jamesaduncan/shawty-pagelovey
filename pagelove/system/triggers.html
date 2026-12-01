@@ -46,7 +46,9 @@ export default function (ctx) {
     };
   }
 
-  const rawBody = ctx.request.rawBody || ctx.request.body || '';
+  let rawBody = ctx.request.rawBody;
+  if (typeof rawBody !== 'string') rawBody = ctx.request.body;
+  if (typeof rawBody !== 'string') rawBody = '';
   const body = injectOwner(rawBody, owner);
 
   ctx.request.rawBody = body;
