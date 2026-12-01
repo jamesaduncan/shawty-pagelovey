@@ -26,6 +26,66 @@ function createLongURLItem(url, code) {
   return li;
 }
 
+function formatDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function renderLinks() {
+  const container = document.getElementById("links-container");
+  const template = document.getElementById("link-template");
+  if (!container || !template) return;
+
+  const list = container.querySelector("ul.links");
+  if (!list || list.children.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No links yet. Shorten your first URL above.";
+    container.replaceChildren(empty);
+    return;
+  }
+
+  for (const li of list.querySelectorAll("li[itemtype~='urn:LongURL']")) {
+    renderLink(li, template);
+  }
+}
+
+function renderLink(li, template) {
+  const code = li.querySelector("meta[itemprop='code']")?.getAttribute("content") || "";
+  const url = li.querySelector("meta[itemprop='url']")?.getAttribute("content") || "";
+  const created = li.querySelector("meta[itemprop='created']")?.getAttribute("content") || "";
+
+  li.className = "link";
+  li.id = `l-${CSS.escape(code)}`;
+
+  const clone = template.content.cloneNode(true);
+
+  const shortLink = clone.querySelector(".link-main > a");
+  shortLink.href = `/s/${encodeURIComponent(code)}`;
+  shortLink.textContent = `/s/${code}`;
+
+  const destLink = clone.querySelector(".link-destination > a");
+  destLink.href = url;
+  destLink.title = url;
+  destLink.textContent = url.replace(/^https?:\/\//, "");
+
+  clone.querySelector(".link-meta").textContent = created ? `Created ${formatDate(created)}` : "";
+
+  const copyBtn = clone.querySelector("button[data-copy]");
+  copyBtn.dataset.copy = `${location.origin}/s/${encodeURIComponent(code)}`;
+
+  clone.querySelector("button[data-delete]").dataset.delete = code;
+
+  li.append(...clone.children);
+}
+
 async function copy(button, text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -43,6 +103,9 @@ async function copy(button, text) {
     button.setAttribute("aria-label", "Couldn't copy");
   }
 }
+
+// Render the stamped microdata items into the list UI.
+renderLinks();
 
 // Intercept the shorten form and POST a LongURL microdata item directly to the
 // private data document. The platform's schema defaults fill in owner, created
@@ -93,7 +156,9 @@ document.addEventListener("click", (event) => {
   copy(button, button.dataset.copy);
 });
 
-// Delete buttons: send a direct DELETE to the data document for the user's own link.
+// Delete buttons: send a selector-range DELETE to the composed index page.
+// Because the link elements are stamped from /data/links.html, the platform
+// routes the write to their origin document.
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-delete]");
   if (!button) return;
@@ -102,10 +167,13 @@ document.addEventListener("click", async (event) => {
   if (!confirm("Delete this short link?")) return;
   button.disabled = true;
   try {
-    const res = await fetch(`/data/links.html#l-${encodeURIComponent(code)}`, {
+    const res = await fetch("/", {
       method: "DELETE",
       credentials: "same-origin",
-      headers: { "Accept": "text/html" },
+      headers: {
+        "Range": `selector=#l-${CSS.escape(code)}`,
+        "Accept": "text/html",
+      },
     });
     if (!res.ok) {
       const text = await res.text();
