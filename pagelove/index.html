@@ -51,7 +51,7 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top: 1.5rem;" e:myLinks='request.auth.username ? ((${#links} from ("/data/links/" + request.auth.username + ".html")).first()) : null'>
+      <section class="card" e:myLinks='request.auth.username ? ((${#links} from ("/data/links/" + request.auth.username + ".html")).first()) : null'>
         <div class="card-header">
           <h2>Your links</h2>
           <p>Everything you've shortened, newest first.</p>

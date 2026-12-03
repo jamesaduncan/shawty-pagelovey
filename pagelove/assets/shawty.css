@@ -167,6 +167,10 @@ header {
   overflow: hidden;
 }
 
+.card + .card {
+  margin-top: 1.5rem;
+}
+
 .card-header {
   padding: 1.25rem 1.25rem 0;
 }
