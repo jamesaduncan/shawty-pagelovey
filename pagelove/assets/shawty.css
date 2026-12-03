@@ -384,7 +384,14 @@ output[role="status"][data-state="failed"] {
 
 .short-link {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   font-weight: 500;
+  color: inherit;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -408,20 +415,10 @@ output[role="status"][data-state="failed"] {
   max-width: 100%;
 }
 
-.link-destination a[itemprop="url"]::before {
-  content: attr(href);
-}
-
-.link-destination a {
+.link-destination .link-url {
   color: inherit;
-  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.link-destination a:hover {
-  color: var(--text);
-  text-decoration: underline;
 }
 
 .link-actions {

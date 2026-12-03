@@ -9,10 +9,10 @@ Feature: Users are isolated from each other
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
         <div class="link-main">
-          <span class="short-link" itemprop="code">{{run}}</span>
+          <button type="button" class="short-link" itemprop="code">{{run}}</button>
           <div class="link-destination">
-            <a itemprop="url" href="https://example.com/{{run}}" target="_blank" rel="noreferrer"></a>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8 a2 2 0 0 1 2-2h6"/></svg>
+            <span class="link-url" itemprop="url">https://example.com/{{run}}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8 a2 2 0 0 1 2-2h6"/></svg>
           </div>
         </div>
         <div class="link-actions">
