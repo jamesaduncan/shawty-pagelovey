@@ -85,10 +85,10 @@
       <label for="url">Long URL</label>
       <input id="url" name="url" class="input" type="url" inputmode="url" placeholder="https://example.com/a/very/long/link" required autofocus>
 
-      <label for="code">Custom code</label>
+      <label for="code">Custom code <span>(optional)</span></label>
       <div class="input-prefix">
         <span>{{ request.host | escape }}/s/</span>
-        <input id="code" name="code" type="text" placeholder="my-link" pattern="[A-Za-z0-9_-]{3,32}" title="3–32 letters, numbers, dashes or underscores" required>
+        <input id="code" name="code" type="text" placeholder="my-link" pattern="[A-Za-z0-9_-]{3,32}" title="3–32 letters, numbers, dashes or underscores">
       </div>
 
       <footer>
@@ -124,7 +124,7 @@
       <meta itemprop="cardinality" content="1..1">
       <meta itemprop="unique" content="true">
       <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-        <script itemprop="source" type="module">export default value => typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value);</script>
+        <script itemprop="source" type="module">export default value => value === '' || (typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value));</script>
       </div>
     </div>
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">

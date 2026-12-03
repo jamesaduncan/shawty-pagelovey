@@ -20,7 +20,7 @@
       <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
         <script itemprop="source" type="module">
 export default function code(value) {
-  return typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value);
+  return value === '' || (typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value));
 }
         </script>
       </div>
