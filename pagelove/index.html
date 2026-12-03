@@ -45,7 +45,7 @@
           <p>Short links redirect anyone who opens them. Only you see your list.</p>
         </header>
         <div>
-          <button type="button" class="button-primary" commandfor="add-link-dialog" command="show-modal" data-scope="#links">Shorten a link</button>
+          <button type="button" commandfor="add-link-dialog" command="show-modal" data-scope="#links">Shorten a link</button>
           <output id="save-status" for="add-link-dialog links" role="status" aria-live="polite"></output>
         </div>
       </section>
@@ -67,7 +67,7 @@
         </header>
         <div class="sign-in">
           <p>Sign in with Google to create short links and keep a history of them.</p>
-          <a class="button button-primary" href="/auth/login">Sign in with Google</a>
+          <a class="button" href="/auth/login">Sign in with Google</a>
         </div>
       </section>
       {% endif %}
@@ -91,7 +91,7 @@
       </div>
 
       <footer>
-        <button type="submit" class="button-primary" formmethod="dialog">Shorten</button>
+        <button type="submit" formmethod="dialog">Shorten</button>
       </footer>
     </form>
   </dialog>
