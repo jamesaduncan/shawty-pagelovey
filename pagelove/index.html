@@ -117,97 +117,11 @@
     </li>
   </template>
 
-  <!-- Schemas for the client-side forms library. -->
-  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
-    <meta itemprop="type" content="urn:LongURL">
-    <meta itemprop="name" content="LongURL">
+  <!-- Schemas are defined canonically in /system/schema.html and included here
+       server-side so the client-side forms library can read them. -->
+  <p:include src="/system/schema.html" selector="#schema-defs"></p:include>
 
-    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
-      <meta itemprop="name" content="code">
-      <meta itemprop="type" content="https://schema.host/Text">
-      <meta itemprop="cardinality" content="1..1">
-      <meta itemprop="unique" content="true">
-      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-        <script itemprop="source" type="module">export default value => value === '' || (typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value));</script>
-      </div>
-      <div itemprop="@write" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-        <script itemprop="source" type="module">export default value => value !== '' ? value : Array.from({length: 8}, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 62))).join('');</script>
-      </div>
-    </div>
-    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
-      <meta itemprop="name" content="url">
-      <meta itemprop="type" content="https://schema.host/URL">
-      <meta itemprop="cardinality" content="1..1">
-    </div>
-    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
-      <meta itemprop="name" content="owner">
-      <meta itemprop="type" content="https://schema.host/Text">
-      <meta itemprop="cardinality" content="0..1">
-    </div>
-    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
-      <meta itemprop="name" content="created">
-      <meta itemprop="type" content="https://schema.host/DateTime">
-      <meta itemprop="cardinality" content="0..1">
-    </div>
-  </div>
-
-  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
-    <meta itemprop="type" content="urn:LinkList">
-    <meta itemprop="name" content="LinkList">
-    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
-      <meta itemprop="name" content="link">
-      <meta itemprop="type" content="urn:LongURL">
-      <meta itemprop="cardinality" content="0..n">
-    </div>
-  </div>
-
-  <!-- Authorization rules for / and /index.html. -->
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
-    <meta itemprop="actor" content="*">
-    <meta itemprop="resource" content="/">
-    <meta itemprop="resource" content="/index.html">
-    <meta itemprop="resource" content="/favicon.svg">
-    <meta itemprop="resource" content="/assets/*">
-    <meta itemprop="resource" content="/pages/*">
-    <meta itemprop="resource" content="/s/*">
-    <meta itemprop="resource" content="/lib/*">
-    <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="allow">
-  </div>
-
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
-    <meta itemprop="actor" content="*">
-    <meta itemprop="resource" content="/data/*">
-    <meta itemprop="resource" content="/system/*">
-    <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="deny">
-  </div>
-
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
-    <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/">
-    <meta itemprop="resource" content="/index.html">
-    <meta itemprop="method" content="POST">
-    <meta itemprop="selector" content="#links">
-    <meta itemprop="action" content="allow">
-  </div>
-
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
-    <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/data/links.html">
-    <meta itemprop="method" content="DELETE">
-    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="allow">
-  </div>
-
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
-    <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/">
-    <meta itemprop="resource" content="/index.html">
-    <meta itemprop="method" content="DELETE">
-    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="allow">
-  </div>
+  <!-- Authorization rules live canonically in /system/authz.html. -->
 
   <script type="module">
     import '/lib/microdom.mjs';
