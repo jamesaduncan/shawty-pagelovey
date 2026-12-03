@@ -116,15 +116,18 @@ const form = document.getElementById("shorten-form");
 if (form) {
   const status = document.getElementById("form-status");
   const submit = document.getElementById("submit-button");
+  const result = document.getElementById("latest-result");
+  const template = document.getElementById("link-template");
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     submit.disabled = true;
     setStatus(status, "Shortening…");
+    if (result) result.hidden = true;
 
     const url = form.url.value.trim();
-    const code = form.code.value.trim();
-    const body = createLongURLItem(url, code).outerHTML;
+    const requestedCode = form.code.value.trim();
+    const body = createLongURLItem(url, requestedCode).outerHTML;
 
     try {
       const res = await fetch("/data/links.html", {
@@ -137,15 +140,55 @@ if (form) {
         },
         body,
       });
+      const responseText = await res.text();
       if (!res.ok) {
-        const text = await res.text();
-        const doc = new DOMParser().parseFromString(text, "text/html");
+        const doc = new DOMParser().parseFromString(responseText, "text/html");
         const message = doc.querySelector('[itemprop="message"]')?.textContent || `Request failed (${res.status})`;
         throw new Error(message);
       }
-      window.location.reload();
+
+      // Parse the returned item and insert it into the list without reloading.
+      const responseDoc = new DOMParser().parseFromString(responseText, "text/html");
+      const newItem = responseDoc.querySelector("li[itemtype~='urn:LongURL']");
+      if (!newItem) {
+        window.location.reload();
+        return;
+      }
+
+      const container = document.getElementById("links-container");
+      let list = container?.querySelector("ul.links");
+      if (!container || !list || !template) {
+        window.location.reload();
+        return;
+      }
+
+      // Replace the empty-state message with the list if needed.
+      const empty = container.querySelector(".empty");
+      if (empty) {
+        const ul = document.createElement("ul");
+        ul.className = "links";
+        container.replaceChildren(ul);
+        list = ul;
+      }
+
+      const imported = document.adoptNode(newItem);
+      list.prepend(imported);
+      renderLink(imported, template);
+
+      const code = imported.querySelector("meta[itemprop='code']")?.getAttribute("content") || requestedCode;
+      const shortUrl = `${location.origin}/s/${encodeURIComponent(code)}`;
+
+      if (result) {
+        result.hidden = false;
+        result.innerHTML = `<p class="status success">Short link ready: <a href="${shortUrl}" target="_blank" rel="noreferrer">${shortUrl}</a></p>`;
+      }
+
+      setStatus(status, "Shortened!", "success");
+      form.reset();
+      form.url.focus();
     } catch (err) {
       setStatus(status, err.message, "error");
+    } finally {
       submit.disabled = false;
     }
   });
