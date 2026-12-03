@@ -128,7 +128,7 @@
         <script itemprop="source" type="module">export default value => value === '' || (typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value));</script>
       </div>
       <div itemprop="@write" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-        <script itemprop="source" type="module">export default value => { if (value !== '') return value; const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let result = ''; for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length)); return result; };</script>
+        <script itemprop="source" type="module">export default value => value !== '' ? value : Array.from({length: 8}, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 62))).join('');</script>
       </div>
     </div>
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
@@ -139,12 +139,12 @@
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="owner">
       <meta itemprop="type" content="https://schema.host/Text">
-      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="cardinality" content="0..1">
     </div>
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="created">
       <meta itemprop="type" content="https://schema.host/DateTime">
-      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="cardinality" content="0..1">
     </div>
   </div>
 
