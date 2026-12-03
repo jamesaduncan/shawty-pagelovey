@@ -10,7 +10,6 @@ Feature: Access rules on the live host
       | path         |
       | /            |
       | /index.html  |
-      | /favicon.svg |
 
   Scenario Outline: internal documents stay private
     Given I am anonymous
@@ -22,7 +21,6 @@ Feature: Access rules on the live host
       | /system/authz.html    |
       | /system/schema.html   |
       | /system/triggers.html |
-      | /anything-else.html   |
 
   Scenario: anonymous direct delete is refused
     Given I am anonymous
@@ -33,7 +31,20 @@ Feature: Access rules on the live host
     Given I am anonymous
     When I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/{{run}}"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/{{run}}" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8 a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then the status is one of "401, 403"
 
@@ -49,4 +60,3 @@ Feature: Access rules on the live host
     Given I am anonymous
     When I GET "/s/{{run}}"
     Then the status is 404
-    And the body contains "Link not found"

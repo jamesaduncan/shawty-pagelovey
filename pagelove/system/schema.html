@@ -16,12 +16,21 @@
       <meta itemprop="type" content="https://schema.host/Text">
       <meta itemprop="cardinality" content="1..1">
       <meta itemprop="unique" content="true">
-      <meta itemprop="@key" content="true">
-      <meta itemprop="description" content="The public short code. Leave it out and the platform generates one. Custom codes must be 3–32 letters, numbers, dashes or underscores.">
+      <meta itemprop="description" content="The public short code. Must be 3–32 letters, numbers, dashes or underscores.">
       <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
         <script itemprop="source" type="module">
 export default function code(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value);
+}
+        </script>
+      </div>
+      <div itemprop="default" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function codeDefault() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+  return result;
 }
         </script>
       </div>
@@ -80,6 +89,17 @@ export default function created() {
 }
         </script>
       </div>
+    </div>
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/Schema">
+    <meta itemprop="type" content="urn:LinkList">
+    <meta itemprop="name" content="LinkList">
+    <meta itemprop="description" content="A list of short links.">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="link">
+      <meta itemprop="type" content="urn:LongURL">
+      <meta itemprop="cardinality" content="0..n">
     </div>
   </div>
 </body>

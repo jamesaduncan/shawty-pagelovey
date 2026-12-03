@@ -47,7 +47,10 @@ When(/^I (POST|PUT|PATCH) to "([^"]+)" (\d+) times at once with JSON:$/, async f
 });
 
 When(/^I (POST|PUT|PATCH) to "([^"]+)" (\d+) times at once with HTML:$/, async function (method, path, n, doc) {
-  this.responses = await Promise.all(Array.from({ length: Number(n) }, () => this.http(method, path, { html: doc, headers: { "Range": "selector=#links; placement=prepend" } })));
+  this.responses = await Promise.all(Array.from({ length: Number(n) }, (_, i) => {
+    const html = this.interpolate(doc).replace(/\{\{\s*i\s*\}\}/g, String(i));
+    return this.http(method, path, { html, headers: { "Range": "selector=#links; placement=prepend" } });
+  }));
   this.last = this.responses.find((r) => r.status < 300) ?? this.responses[0];
 });
 
@@ -58,9 +61,11 @@ When("I remember {string} as {string}", function (jsonPath, name) {
 });
 
 When("I remember the itemprop {string} as {string}", function (prop, name) {
-  const re = new RegExp(`<meta[^>]*itemprop="${prop}"[^>]*content="([^"]*)"`);
-  const m = re.exec(this.last?.text ?? "");
-  assert.ok(m, `No itemprop="${prop}" in last response: ${this.last?.text?.slice(0, 200)}`);
+  const html = this.last?.text ?? "";
+  const metaRe = new RegExp(`<meta[^>]*itemprop="${prop}"[^>]*content="([^"]*)"`);
+  const spanRe = new RegExp(`<span[^>]*itemprop="${prop}"[^>]*>([^<]*)</span>`);
+  const m = metaRe.exec(html) || spanRe.exec(html);
+  assert.ok(m, `No itemprop="${prop}" in last response: ${html.slice(0, 200)}`);
   this.saved[name] = m[1];
 });
 

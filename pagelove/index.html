@@ -46,26 +46,8 @@
           <p>Short links redirect anyone who opens them. Only you see your list.</p>
         </div>
         <div class="card-body">
-          <noscript><p class="status">Creating a short link requires JavaScript to build the microdata item this page posts to the document.</p></noscript>
-          <form id="shorten-form" class="form" action="/" method="POST">
-            <div class="field">
-              <label for="url">Long URL</label>
-              <input id="url" name="url" class="input" type="url" inputmode="url" placeholder="https://example.com/a/very/long/link" required autofocus>
-            </div>
-            <div class="form-row">
-              <div class="field">
-                <label for="code">Custom code <span>(optional)</span></label>
-                <div class="input-prefix">
-                  <span>{{ request.host | escape }}/s/</span>
-                  <input id="code" name="code" type="text" placeholder="my-link" pattern="[A-Za-z0-9_-]{3,32}" title="3–32 letters, numbers, dashes or underscores" aria-describedby="code-help">
-                </div>
-                <span id="code-help" class="sr-only">Leave blank for a randomly generated short code.</span>
-              </div>
-              <button type="submit" class="button button-primary" id="submit-button">Shorten</button>
-            </div>
-            <p id="form-status" class="status" role="status" aria-live="polite"></p>
-          </form>
-          <div id="latest-result" hidden></div>
+          <button type="button" class="button button-primary" commandfor="add-link-dialog" command="show-modal" data-scope="#links">Shorten a link</button>
+          <output id="save-status" for="add-link-dialog links" role="status" aria-live="polite"></output>
         </div>
       </section>
 
@@ -75,11 +57,10 @@
           <p>Everything you've shortened, newest first.</p>
         </div>
         <div class="card-body">
-          <div id="links-container" e:myLinks="${[itemtype~='urn:LongURL']:has([itemprop='owner']:value-equals(request.auth.username))}">
-            <ul id="links" class="links">
-              <p:stamp myLinks></p:stamp>
-            </ul>
-          </div>
+          <ul id="links" class="links" itemscope itemtype="urn:LinkList" data-contains="#link">
+            <p:stamp myLinks></p:stamp>
+          </ul>
+          <p class="empty">No links yet. Shorten your first URL above.</p>
         </div>
       </section>
     </main>
@@ -93,26 +74,165 @@
     {% endif %}
   </div>
 
-  <template id="link-template">
-    <div class="link-main">
-      <a href="" target="_blank" rel="noreferrer"></a>
-      <div class="link-destination">
-        <a href="" target="_blank" rel="noreferrer" title=""></a>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+  <dialog id="add-link-dialog" aria-labelledby="add-link-title" closedby="any">
+    <header>
+      <h2 id="add-link-title">Shorten a link</h2>
+      <button type="button" class="button button-ghost button-icon" commandfor="add-link-dialog" command="close" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <form id="add-link-form" action="urn:LinkList#link" method="post">
+      <label for="url">Long URL</label>
+      <input id="url" name="url" class="input" type="url" inputmode="url" placeholder="https://example.com/a/very/long/link" required autofocus>
+
+      <label for="code">Custom code</label>
+      <div class="input-prefix">
+        <span>{{ request.host | escape }}/s/</span>
+        <input id="code" name="code" type="text" placeholder="my-link" pattern="[A-Za-z0-9_-]{3,32}" title="3–32 letters, numbers, dashes or underscores" required>
       </div>
-      <div class="link-meta"></div>
-    </div>
-    <div class="link-actions">
-      <button type="button" class="button button-ghost button-icon copy-button" data-copy="" aria-label="Copy short link" title="Copy short link">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon copy-icon" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon check-icon" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-      </button>
-      <button type="button" class="button button-ghost button-icon danger" data-delete="" aria-label="Delete link" title="Delete link">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-      </button>
-    </div>
+
+      <footer>
+        <button type="submit" class="button button-primary" formmethod="dialog">Shorten</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <template for="urn:LinkList#link">
+    <li itemprop="link" itemscope itemtype="urn:LongURL">
+      <div class="link-main">
+        <span class="short-link" itemprop="code"></span>
+        <div class="link-destination">
+          <a itemprop="url" target="_blank" rel="noreferrer"></a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </div>
+      </div>
+      <div class="link-actions">
+        <button type="button" command="--remove" commandfor="@self" aria-label="Delete link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </li>
   </template>
 
-  <script type="module" src="/assets/shawty.mjs"></script>
+  <!-- Schemas for the client-side forms library. -->
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:LongURL">
+    <meta itemprop="name" content="LongURL">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="code">
+      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="cardinality" content="1..1">
+      <meta itemprop="unique" content="true">
+      <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">export default value => typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value);</script>
+      </div>
+    </div>
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="url">
+      <meta itemprop="type" content="https://schema.host/URL">
+      <meta itemprop="cardinality" content="1..1">
+    </div>
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="owner">
+      <meta itemprop="type" content="https://schema.host/Text">
+      <meta itemprop="cardinality" content="1..1">
+    </div>
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="created">
+      <meta itemprop="type" content="https://schema.host/DateTime">
+      <meta itemprop="cardinality" content="1..1">
+    </div>
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/Schema" hidden>
+    <meta itemprop="type" content="urn:LinkList">
+    <meta itemprop="name" content="LinkList">
+    <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
+      <meta itemprop="name" content="link">
+      <meta itemprop="type" content="urn:LongURL">
+      <meta itemprop="cardinality" content="0..n">
+    </div>
+  </div>
+
+  <!-- Authorization rules for / and /index.html. -->
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="resource" content="/favicon.svg">
+    <meta itemprop="resource" content="/assets/*">
+    <meta itemprop="resource" content="/pages/*">
+    <meta itemprop="resource" content="/s/*">
+    <meta itemprop="resource" content="/lib/*">
+    <meta itemprop="method" content="GET">
+    <meta itemprop="action" content="Allow">
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="*">
+    <meta itemprop="resource" content="/data/*">
+    <meta itemprop="resource" content="/system/*">
+    <meta itemprop="resource" content="/lib/*">
+    <meta itemprop="method" content="GET">
+    <meta itemprop="action" content="Deny">
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="users">
+    <meta itemprop="resource" content="/">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="POST">
+    <meta itemprop="selector" content="#links">
+    <meta itemprop="action" content="Allow">
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="users">
+    <meta itemprop="resource" content="/data/links.html">
+    <meta itemprop="method" content="DELETE">
+    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
+    <meta itemprop="action" content="Allow">
+  </div>
+
+  <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
+    <meta itemprop="actor" content="users">
+    <meta itemprop="resource" content="/">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="DELETE">
+    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
+    <meta itemprop="action" content="Allow">
+  </div>
+
+  <script type="module">
+    import '/lib/microdom.mjs';
+    import '/lib/schemas.mjs';
+    import '/lib/forms.mjs';
+    import '/lib/outputs.mjs';
+    import '/lib/editable.mjs';
+    import '/lib/activatable.mjs';
+    import '/lib/removable.mjs';
+    import { ready } from '/lib/pagelove.mjs';
+    import * as sse from '/lib/sse.mjs';
+
+    const status = document.getElementById('save-status');
+    try {
+      const client = await ready;
+      if (client?.editable) {
+        const sseconn = await sse.connect(client);
+        if (status) {
+          status.value = sseconn
+            ? 'Ready. Changes save automatically and updates arrive live.'
+            : 'Ready. Changes save automatically; live updates are reconnecting.';
+        }
+      } else {
+        if (status) status.value = 'Local preview: this server does not advertise Pagelove writes.';
+      }
+    } catch (error) {
+      if (status) {
+        status.dataset.state = 'failed';
+        status.value = 'Persistence unavailable: ' + error.message;
+      }
+    }
+  </script>
 </body>
 </html>

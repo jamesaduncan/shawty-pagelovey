@@ -4,12 +4,25 @@ Feature: Signed-in link management
 
   Background:
     Given I am signed in as "alice"
-    And afterwards I DELETE "/data/links.html#l-{{run}}"
+    And afterwards I DELETE "/data/links.html#test-{{run}}"
 
   Scenario: create, list, follow and delete a custom link
     When I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/{{run}}"><meta itemprop="code" content="{{run}}"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/{{run}}" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then the status is 206
     And the response does not mention "owner"
@@ -21,7 +34,7 @@ Feature: Signed-in link management
     And the header "Location" is "https://example.com/{{run}}"
     And the header "Referrer-Policy" is "no-referrer"
     Given I am signed in as "alice"
-    When I DELETE "/data/links.html#l-{{run}}"
+    When I DELETE "/data/links.html#test-{{run}}"
     Then the status is one of "204, 200"
     Given I am anonymous
     When I GET "/s/{{run}}"
@@ -30,36 +43,106 @@ Feature: Signed-in link management
   Scenario: random codes are generated when none is given
     When I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/{{run}}/random"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-random">
+        <div class="link-main">
+          <span class="short-link" itemprop="code"></span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/{{run}}/random" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}-random" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then the status is 206
     When I remember the itemprop "code" as "code"
-    And afterwards I DELETE "/data/links.html#l-{{saved.code}}"
+    And afterwards I DELETE "/data/links.html#test-{{run}}-random"
     Then the body contains "https://example.com/{{run}}/random"
 
   Scenario: a taken code is refused
     When I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/a"><meta itemprop="code" content="{{run}}"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-a">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/a" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}-a" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     And I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/b"><meta itemprop="code" content="{{run}}"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-b">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/b" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}-b" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then the status is 422
+    And afterwards I DELETE "/data/links.html#test-{{run}}-a"
+    And afterwards I DELETE "/data/links.html#test-{{run}}-b"
 
   Scenario: concurrent creates of one code produce exactly one link
     When I POST to "/data/links.html" 3 times at once with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="https://example.com/race"><meta itemprop="code" content="{{run}}"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-{{i}}">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="https://example.com/race" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}-{{i}}" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then exactly 1 response has status 206
     And every other response has status 422
+    And afterwards I DELETE "/data/links.html#test-{{run}}-0"
+    And afterwards I DELETE "/data/links.html#test-{{run}}-1"
+    And afterwards I DELETE "/data/links.html#test-{{run}}-2"
 
   Scenario Outline: hostile or malformed URLs are rejected
     When I POST to "/data/links.html" with HTML:
       """
-      <li itemscope itemtype="urn:LongURL"><meta itemprop="url" content="<url>"></li>
+      <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
+        <div class="link-main">
+          <span class="short-link" itemprop="code">{{run}}</span>
+          <div class="link-destination">
+            <a itemprop="url" href="<url>" target="_blank" rel="noreferrer"></a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="link-actions">
+          <button type="button" command="--remove" commandfor="test-{{run}}" aria-label="Delete link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </li>
       """
     Then the status is 422
     Examples:
@@ -70,5 +153,5 @@ Feature: Signed-in link management
       | not a url           |
 
   Scenario: you can't delete a code you don't own
-    When I DELETE "/data/links.html#l-nobody-owns-{{run}}"
+    When I DELETE "/data/links.html#test-nobody-owns-{{run}}"
     Then the status is one of "403, 404"
