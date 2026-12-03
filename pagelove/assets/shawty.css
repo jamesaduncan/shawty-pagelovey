@@ -87,6 +87,7 @@ header {
   font-weight: 600;
 }
 
+button,
 .button {
   display: inline-flex;
   align-items: center;
@@ -106,6 +107,7 @@ header {
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
+button:hover,
 .button:hover {
   background: var(--bg);
   border-color: var(--muted);
@@ -294,6 +296,7 @@ form[action^="urn:"] footer {
     flex: 1 1 0;
   }
 
+  .form-row button,
   .form-row .button {
     width: 8rem;
     flex-shrink: 0;
