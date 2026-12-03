@@ -155,7 +155,7 @@ header {
   font-size: 1.0625rem;
 }
 
-.card {
+main > section {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -163,27 +163,27 @@ header {
   overflow: hidden;
 }
 
-.card + .card {
+main > section + section {
   margin-top: 1.5rem;
 }
 
-.card-header {
+main > section > header {
   padding: 1.25rem 1.25rem 0;
 }
 
-.card-header h2 {
+main > section > header h2 {
   margin: 0 0 0.25rem;
   font-size: 1.125rem;
   font-weight: 600;
 }
 
-.card-header p {
+main > section > header p {
   margin: 0;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.card-body {
+main > section > div {
   padding: 1.25rem;
 }
 

@@ -37,38 +37,38 @@
       <p>Paste a URL, get a short link you can share anywhere.</p>
     </section>
 
-    {% if request.auth.username %}
     <main>
-      <section class="card">
-        <div class="card-header">
+      {% if request.auth.username %}
+      <section>
+        <header>
           <h2>Shorten a link</h2>
           <p>Short links redirect anyone who opens them. Only you see your list.</p>
-        </div>
-        <div class="card-body">
+        </header>
+        <div>
           <button type="button" class="button button-primary" commandfor="add-link-dialog" command="show-modal" data-scope="#links">Shorten a link</button>
           <output id="save-status" for="add-link-dialog links" role="status" aria-live="polite"></output>
         </div>
       </section>
 
-      <section class="card" e:myLinks='request.auth.username ? ((${#links} from ("/data/links/" + request.auth.username + ".html")).first()) : null'>
-        <div class="card-header">
+      <section e:myLinks='request.auth.username ? ((${#links} from ("/data/links/" + request.auth.username + ".html")).first()) : null'>
+        <header>
           <h2>Your links</h2>
           <p>Everything you've shortened, newest first.</p>
-        </div>
-        <div class="card-body">
+        </header>
+        <div>
           <p:stamp myLinks></p:stamp>
           <p class="empty">No links yet. Shorten your first URL above.</p>
         </div>
       </section>
+      {% else %}
+      <section>
+        <div class="sign-in">
+          <p>Sign in with Google to create short links and keep a history of them.</p>
+          <a class="button button-primary" href="/auth/login">Sign in with Google</a>
+        </div>
+      </section>
+      {% endif %}
     </main>
-    {% else %}
-    <section class="card">
-      <div class="card-body sign-in">
-        <p>Sign in with Google to create short links and keep a history of them.</p>
-        <a class="button button-primary" href="/auth/login">Sign in with Google</a>
-      </div>
-    </section>
-    {% endif %}
 
   <dialog id="add-link-dialog" aria-labelledby="add-link-title" closedby="any">
     <header>
