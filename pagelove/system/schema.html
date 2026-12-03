@@ -24,6 +24,17 @@ export default function code(value) {
 }
         </script>
       </div>
+      <div itemprop="@write" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">
+export default function codeWrite(value) {
+  if (value !== '') return value;
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+  return result;
+}
+        </script>
+      </div>
       <div itemprop="default" itemscope itemtype="https://pagelove.org/JavaScript/Module">
         <script itemprop="source" type="module">
 export default function codeDefault() {

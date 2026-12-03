@@ -118,6 +118,7 @@
   <div itemscope itemtype="https://pagelove.org/Schema" hidden>
     <meta itemprop="type" content="urn:LongURL">
     <meta itemprop="name" content="LongURL">
+
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
       <meta itemprop="name" content="code">
       <meta itemprop="type" content="https://schema.host/Text">
@@ -125,6 +126,9 @@
       <meta itemprop="unique" content="true">
       <div itemprop="@validate" itemscope itemtype="https://pagelove.org/JavaScript/Module">
         <script itemprop="source" type="module">export default value => value === '' || (typeof value === 'string' && /^[A-Za-z0-9_-]{3,32}$/.test(value));</script>
+      </div>
+      <div itemprop="@write" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+        <script itemprop="source" type="module">export default value => { if (value !== '') return value; const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let result = ''; for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length)); return result; };</script>
       </div>
     </div>
     <div itemprop="property" itemscope itemtype="https://pagelove.org/Property">
