@@ -13,6 +13,8 @@
     <meta itemprop="method" content="GET">
     <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
       <script type="module" itemprop="source">
+import LongURL from "urn:LongURL" with { type: "https://pagelove.org/Schema" };
+
 const notFoundBody = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,31 +51,13 @@ function notFound() {
   };
 }
 
-function findUrl(linksDoc, code) {
-  for (const item of linksDoc.querySelectorAll("li[itemtype~='urn:LongURL']")) {
-    const codeMeta = item.querySelector("meta[itemprop='code']");
-    if (!codeMeta || codeMeta.getAttribute("content") !== code) continue;
-    const urlMeta = item.querySelector("meta[itemprop='url']");
-    if (urlMeta) return String(urlMeta.getAttribute("content") || "");
-  }
-  return "";
-}
-
-export default async function (ctx) {
+export default function (ctx) {
   const code = String(ctx.request.path || "").replace(/^\/s\//, "");
   if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) notFound();
-
-  let linksDoc;
-  try {
-    linksDoc = await Pagelove.GET("/data/links.html");
-  } catch {
-    notFound();
-  }
-  if (!linksDoc) notFound();
-
-  const url = findUrl(linksDoc, code);
+  const hits = LongURL.search({ code });
+  if (hits.length === 0) notFound();
+  const url = String(hits[0].url || "");
   if (!/^https?:\/\//i.test(url)) notFound();
-
   // Refuse redirects back to this host's own /s/ paths to prevent loops.
   const hostMatch = /^https?:\/\/([^\/?#\s]+)/i.exec(url);
   const requestHost = String(ctx.request.host || "").toLowerCase().replace(/^www\./, "").replace(/:\d+$/, "");
