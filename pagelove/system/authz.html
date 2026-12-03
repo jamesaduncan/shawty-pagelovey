@@ -30,10 +30,13 @@
     <meta itemprop="action" content="Deny">
   </div>
 
-  <!-- Signed-in users: append new links directly to the private data document. -->
+  <!-- Signed-in users: append new links through the composed index page.
+       The selector matches the stamped #links list and the platform routes
+       the write to its origin (/data/links.html). -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/data/links.html">
+    <meta itemprop="resource" content="/">
+    <meta itemprop="resource" content="/index.html">
     <meta itemprop="method" content="POST">
     <meta itemprop="selector" content="#links">
     <meta itemprop="action" content="Allow">

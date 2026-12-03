@@ -109,9 +109,9 @@ async function copy(button, text) {
 // Render the stamped microdata items into the list UI.
 renderLinks();
 
-// Intercept the shorten form and POST a LongURL microdata item directly to the
-// private data document. The platform's schema defaults fill in owner, created
-// and (when omitted) a unique short code.
+// Intercept the shorten form and POST a LongURL microdata item to the composed
+// index page. The platform routes the write through the stamped #links list to
+// /data/links.html and fills in owner, created and (when omitted) a unique code.
 const form = document.getElementById("shorten-form");
 if (form) {
   const status = document.getElementById("form-status");
@@ -130,7 +130,7 @@ if (form) {
     const body = createLongURLItem(url, requestedCode).outerHTML;
 
     try {
-      const res = await fetch("/data/links.html", {
+      const res = await fetch("/", {
         method: "POST",
         credentials: "same-origin",
         headers: {

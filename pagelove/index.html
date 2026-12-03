@@ -47,7 +47,7 @@
         </div>
         <div class="card-body">
           <noscript><p class="status">Creating a short link requires JavaScript to build the microdata item this page posts to the document.</p></noscript>
-          <form id="shorten-form" class="form" action="/data/links.html" method="POST">
+          <form id="shorten-form" class="form" action="/" method="POST">
             <div class="field">
               <label for="url">Long URL</label>
               <input id="url" name="url" class="input" type="url" inputmode="url" placeholder="https://example.com/a/very/long/link" required autofocus>
@@ -76,7 +76,7 @@
         </div>
         <div class="card-body">
           <div id="links-container" e:myLinks="${[itemtype~='urn:LongURL']:has([itemprop='owner']:value-equals(request.auth.username))}">
-            <ul class="links">
+            <ul id="links" class="links">
               <p:stamp myLinks></p:stamp>
             </ul>
           </div>
