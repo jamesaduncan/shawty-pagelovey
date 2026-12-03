@@ -152,10 +152,18 @@
     }
 
     const linksList = document.getElementById('links');
-    if (linksList && navigator.clipboard) {
+    if (linksList) {
       linksList.addEventListener('click', async (event) => {
+        const shortLink = event.target.closest('.short-link');
+        if (shortLink) {
+          const item = shortLink.closest('li[itemtype~="urn:LongURL"]');
+          const code = item?.querySelector('[itemprop="code"]')?.textContent?.trim();
+          if (code) window.open(`/s/${code}`, '_blank', 'noopener,noreferrer');
+          return;
+        }
+
         const button = event.target.closest('.copy-button');
-        if (!button) return;
+        if (!button || !navigator.clipboard) return;
         const item = button.closest('li[itemtype~="urn:LongURL"]');
         const code = item?.querySelector('[itemprop="code"]')?.textContent?.trim();
         if (!code) return;

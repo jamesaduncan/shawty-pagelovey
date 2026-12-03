@@ -388,10 +388,11 @@ output[role="status"][data-state="failed"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.short-link::before {
-  content: "/s/";
+.short-link:hover {
+  text-decoration: underline;
 }
 
 .link-destination {
