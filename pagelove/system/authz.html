@@ -18,7 +18,7 @@
     <meta itemprop="resource" content="/pages/*">
     <meta itemprop="resource" content="/s/*">
     <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <!-- Private documents are not readable anonymously, even on hosts whose default
@@ -28,7 +28,7 @@
     <meta itemprop="resource" content="/data/*">
     <meta itemprop="resource" content="/system/*">
     <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="Deny">
+    <meta itemprop="action" content="deny">
   </div>
 
   <!-- Signed-in users: append new links through the composed index page.
@@ -40,7 +40,7 @@
     <meta itemprop="resource" content="/index.html">
     <meta itemprop="method" content="POST">
     <meta itemprop="selector" content="#links">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <!-- Signed-in users: delete their own links directly from the data document. -->
@@ -49,7 +49,7 @@
     <meta itemprop="resource" content="/data/links.html">
     <meta itemprop="method" content="DELETE">
     <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <!-- Signed-in users: delete their own links through the composed index page.
@@ -61,7 +61,7 @@
     <meta itemprop="resource" content="/index.html">
     <meta itemprop="method" content="DELETE">
     <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 </body>
 </html>

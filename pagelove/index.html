@@ -165,16 +165,15 @@
     <meta itemprop="resource" content="/s/*">
     <meta itemprop="resource" content="/lib/*">
     <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
     <meta itemprop="actor" content="*">
     <meta itemprop="resource" content="/data/*">
     <meta itemprop="resource" content="/system/*">
-    <meta itemprop="resource" content="/lib/*">
     <meta itemprop="method" content="GET">
-    <meta itemprop="action" content="Deny">
+    <meta itemprop="action" content="deny">
   </div>
 
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
@@ -183,7 +182,7 @@
     <meta itemprop="resource" content="/index.html">
     <meta itemprop="method" content="POST">
     <meta itemprop="selector" content="#links">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
@@ -191,7 +190,7 @@
     <meta itemprop="resource" content="/data/links.html">
     <meta itemprop="method" content="DELETE">
     <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule" hidden>
@@ -200,7 +199,7 @@
     <meta itemprop="resource" content="/index.html">
     <meta itemprop="method" content="DELETE">
     <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="Allow">
+    <meta itemprop="action" content="allow">
   </div>
 
   <script type="module">
@@ -208,9 +207,6 @@
     import '/lib/schemas.mjs';
     import '/lib/forms.mjs';
     import '/lib/outputs.mjs';
-    import '/lib/editable.mjs';
-    import '/lib/activatable.mjs';
-    import '/lib/removable.mjs';
     import { ready } from '/lib/pagelove.mjs';
     import * as sse from '/lib/sse.mjs';
 
