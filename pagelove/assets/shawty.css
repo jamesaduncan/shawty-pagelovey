@@ -450,13 +450,13 @@ output[role="status"][data-state="failed"] {
   border-color: var(--border);
 }
 
-.link-actions .remove-button:hover {
+.link-actions button[command="--remove"]:hover {
   color: var(--danger);
   background: var(--danger-bg);
 }
 
-.link-actions .copy-button:hover,
-.link-actions .copy-button[data-copied="true"] {
+.link-actions button[command="copy"]:hover,
+.link-actions button[command="copy"][data-copied="true"] {
   color: var(--primary);
   background: rgb(23 23 23 / 0.04);
 }
