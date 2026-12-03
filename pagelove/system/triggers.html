@@ -16,17 +16,10 @@
 import LongURL from "urn:LongURL" with { type: "https://pagelove.org/Schema" };
 
 function notFoundBody() {
-  const fallback = "<!DOCTYPE html><html><body>Link not found</body></html>";
   try {
-    const doc = Pagelove.GET("/pages/404.html");
-    if (typeof doc === "string") return doc;
-    if (typeof doc?.documentElement?.outerHTML === "string") return doc.documentElement.outerHTML;
-    if (typeof doc?.outerHTML === "string") return doc.outerHTML;
-    if (typeof doc?.getHTML === "function") return doc.getHTML();
-    if (typeof doc?.innerhtml === "function") return doc.innerhtml();
-    return fallback;
+    return Pagelove.GET("/pages/404.html").documentElement.outerHTML;
   } catch {
-    return fallback;
+    return "<!DOCTYPE html><html><body>Link not found</body></html>";
   }
 }
 
