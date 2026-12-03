@@ -7,57 +7,6 @@
 <body>
   <h1>Shawty triggers</h1>
 
-  <!-- Set the owner property on new LongURL items until the platform default bug is fixed. -->
-  <div itemscope itemtype="https://pagelove.org/Trigger">
-    <meta itemprop="resource" content="/data/links.html">
-    <meta itemprop="method" content="POST">
-    <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
-      <script type="module" itemprop="source">
-function injectOwner(body, owner) {
-  const html = String(body || "").trim();
-  if (!html) return html;
-
-  // Parse with DOMParser but query the document directly, because some
-  // runtimes expose DOMParser without a global `document` and without a
-  // `body` property on the parsed document.
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const item = doc.querySelector("li[itemscope][itemtype~='urn:LongURL']");
-  if (!item) return html;
-
-  let meta = item.querySelector("meta[itemprop='owner']");
-  if (!meta) {
-    meta = doc.createElement("meta");
-    meta.setAttribute("itemprop", "owner");
-    item.appendChild(meta);
-  }
-  meta.setAttribute("content", owner);
-  return item.outerHTML;
-}
-
-export default function (ctx) {
-  const auth = ctx.request.auth || {};
-  const owner = auth.username || auth.sub || auth.claims?.sub || '';
-  if (!owner) {
-    throw {
-      schema_url: "https://pagelove.org/HTTPResponse",
-      status: 401,
-      body: "Please sign in first.",
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
-    };
-  }
-
-  let rawBody = ctx.request.rawBody;
-  if (typeof rawBody !== 'string') rawBody = ctx.request.body;
-  if (typeof rawBody !== 'string') rawBody = '';
-  const body = injectOwner(rawBody, owner);
-
-  ctx.request.rawBody = body;
-  ctx.request.body = body;
-}
-      </script>
-    </div>
-  </div>
-
   <!-- Public redirect: GET /s/{code} → 302 to the stored URL. -->
   <div itemscope itemtype="https://pagelove.org/Trigger">
     <meta itemprop="resource" content="/s/*">
