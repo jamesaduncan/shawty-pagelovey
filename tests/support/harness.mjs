@@ -139,6 +139,7 @@ globalThis.Pagelove = {
   PUT: (...a) => active().put(...a),
   POST: (...a) => active().post(...a),
   DELETE: (...a) => active().del(...a),
+  GET: (...a) => active().get(...a),
 };
 function active() {
   const s = globalThis.__plHarness.current;
@@ -279,6 +280,12 @@ export async function loadSite(root, opts = {}) {
     del(path, selector) {
       if (!selector) return void docs.delete(path);
       mutate(path, (d) => d.querySelectorAll(selector).forEach((el) => el.remove()));
+    },
+
+    get(path, selector) {
+      const document = getDoc(path);
+      if (!selector) return document;
+      return document.querySelector(selector) || null;
     },
 
     /**
