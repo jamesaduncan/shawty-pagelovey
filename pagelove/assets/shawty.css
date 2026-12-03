@@ -24,18 +24,14 @@ html {
 }
 
 body {
-  margin: 0;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   min-height: 100svh;
-}
-
-.page {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
 }
 
 header {
