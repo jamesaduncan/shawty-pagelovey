@@ -7,6 +7,46 @@
 <body>
   <h1>Shawty triggers</h1>
 
+  <!-- Ensure a signed-in user has a per-user links document before the home
+       page is composed or written to. This keeps the index.html stamp from
+       matching an empty origin and lets the first POST create the list. -->
+  <div itemscope itemtype="https://pagelove.org/Trigger">
+    <meta itemprop="resource" content="/">
+    <meta itemprop="resource" content="/index.html">
+    <meta itemprop="method" content="GET">
+    <meta itemprop="method" content="POST">
+    <div itemprop="action" itemscope itemtype="https://pagelove.org/JavaScript/Module">
+      <script type="module" itemprop="source">
+export default function (ctx) {
+  const user = ctx.request.auth?.username;
+  if (!user) return;
+  const path = `/data/links/${user}.html`;
+  try {
+    Pagelove.GET(path);
+    return;
+  } catch {
+    // Document does not exist yet; create an empty LinkList container.
+  }
+  const page = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shawty — links</title>
+</head>
+<body>
+  <ul id="links" class="links" itemscope itemtype="urn:LinkList"></ul>
+</body>
+</html>`;
+  try {
+    Pagelove.PUT(page, path);
+  } catch {
+    // Race: another concurrent request may have created it.
+  }
+}
+      </script>
+    </div>
+  </div>
+
   <!-- Public redirect: GET /s/{code} → 302 to the stored URL. -->
   <div itemscope itemtype="https://pagelove.org/Trigger">
     <meta itemprop="resource" content="/s/*">

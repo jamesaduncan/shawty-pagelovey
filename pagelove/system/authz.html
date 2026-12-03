@@ -32,8 +32,8 @@
   </div>
 
   <!-- Signed-in users: append new links through the composed index page.
-       The selector matches the LinkList container and the platform routes
-       the write to its origin (/data/links.html). -->
+       The selector matches the stamped per-user LinkList container and the
+       platform routes the write to its origin (/data/links/{username}.html). -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="users">
     <meta itemprop="resource" content="/">
@@ -43,18 +43,9 @@
     <meta itemprop="action" content="allow">
   </div>
 
-  <!-- Signed-in users: delete their own links directly from the data document. -->
-  <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
-    <meta itemprop="actor" content="users">
-    <meta itemprop="resource" content="/data/links.html">
-    <meta itemprop="method" content="DELETE">
-    <meta itemprop="selector" content="[itemtype~='urn:LongURL']:has([itemprop='owner'][content='${request.auth.username}'])">
-    <meta itemprop="action" content="allow">
-  </div>
-
   <!-- Signed-in users: delete their own links through the composed index page.
        The selector matches the stamped, transcluded LongURL items, and the
-       platform routes the write to their origin document (/data/links.html). -->
+       platform routes the write to their origin document. -->
   <div itemscope itemtype="https://pagelove.org/AuthorizationRule">
     <meta itemprop="actor" content="users">
     <meta itemprop="resource" content="/">

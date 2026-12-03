@@ -18,7 +18,25 @@ beforeEach(async () => {
   site = await loadSite(ROOT, { host: HOST }); // fresh, empty data per test
 });
 
+function userLinksPath(user) {
+  return `/data/links/${user}.html`;
+}
+
 const open = (code) => site.request({ method: "GET", path: `/s/${code}` });
+
+function ensureUserPage(user) {
+  const path = userLinksPath(user);
+  try {
+    site.doc(path);
+    return;
+  } catch {
+    // page does not exist yet
+  }
+  site.put(
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>links</title></head><body><ul id="links" class="links" itemscope itemtype="urn:LinkList"></ul></body></html>`,
+    path,
+  );
+}
 
 // Simulate the authz rule: a signed-in user may only DELETE their own LongURL items.
 function del(auth, code) {
@@ -28,7 +46,7 @@ function del(auth, code) {
   const id = `l-${code}`;
   const el = site.items(TYPE).find((i) => i.code === code);
   if (!el || el.owner !== user) return { status: 404 };
-  site.del("/data/links.html", `#${id}`);
+  site.del(userLinksPath(user), `#${id}`);
   return { status: 204 };
 }
 
@@ -40,6 +58,7 @@ function itemHtml({ code, url, owner, created }) {
   const doc = parseHTML("").document;
   const li = doc.createElement("li");
   li.id = `l-${code}`;
+  li.setAttribute("itemprop", "link");
   li.setAttribute("itemscope", "");
   li.setAttribute("itemtype", TYPE);
   for (const [prop, value] of [["code", code], ["url", url], ["owner", owner], ["created", created]]) {
@@ -52,7 +71,8 @@ function itemHtml({ code, url, owner, created }) {
 }
 
 function create(code, url, owner, created = "2026-01-01T00:00:00.000Z") {
-  site.post(itemHtml({ code, url, owner, created }), "/data/links.html", "#links", "prepend");
+  ensureUserPage(owner);
+  site.post(itemHtml({ code, url, owner, created }), userLinksPath(owner), "#links", "prepend");
 }
 
 // --- delete ------------------------------------------------------------------
@@ -106,9 +126,11 @@ test("unknown or malformed codes get the HTML 404 page", async () => {
 });
 
 test("redirect refuses a stored non-http URL (defense in depth)", async () => {
+  const owner = "x";
+  ensureUserPage(owner);
   site.post(
-    itemHtml({ code: "evil", url: "javascript:alert(1)", owner: "x", created: "1" }),
-    "/data/links.html", "#links"
+    itemHtml({ code: "evil", url: "javascript:alert(1)", owner, created: "1" }),
+    userLinksPath(owner), "#links"
   );
   assert.equal((await open("evil")).status, 404);
 });

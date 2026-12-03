@@ -51,15 +51,13 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top: 1.5rem;">
+      <section class="card" style="margin-top: 1.5rem;" e:myLinks='request.auth.username ? ((${#links} from ("/data/links/" + request.auth.username + ".html")).first()) : null'>
         <div class="card-header">
           <h2>Your links</h2>
           <p>Everything you've shortened, newest first.</p>
         </div>
         <div class="card-body">
-          <ul id="links" class="links" itemscope itemtype="urn:LinkList" data-contains="#link">
-            <p:stamp myLinks></p:stamp>
-          </ul>
+          <p:stamp myLinks></p:stamp>
           <p class="empty">No links yet. Shorten your first URL above.</p>
         </div>
       </section>

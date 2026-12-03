@@ -16,20 +16,20 @@ Feature: Access rules on the live host
     When I GET "<path>"
     Then the status is 401
     Examples:
-      | path                  |
-      | /data/links.html      |
-      | /system/authz.html    |
+      | path                       |
+      | /data/links/anonymous.html |
+      | /system/authz.html         |
       | /system/schema.html   |
       | /system/triggers.html |
 
   Scenario: anonymous direct delete is refused
     Given I am anonymous
-    When I DELETE "/data/links.html#l-{{run}}"
+    When I DELETE "/index.html#l-{{run}}"
     Then the status is one of "401, 403"
 
   Scenario: anonymous create is refused
     Given I am anonymous
-    When I POST to "/data/links.html" with HTML:
+    When I POST to "/index.html" with HTML:
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
         <div class="link-main">
@@ -50,7 +50,7 @@ Feature: Access rules on the live host
 
   Scenario: anonymous visitors can't write data documents directly without a selector
     Given I am anonymous
-    When I POST to "/data/links.html" with JSON:
+    When I POST to "/index.html" with JSON:
       """
       {}
       """
