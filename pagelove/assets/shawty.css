@@ -444,9 +444,20 @@ output[role="status"][data-state="failed"] {
 }
 
 .link-actions button:hover {
+  color: var(--text);
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.link-actions .remove-button:hover {
   color: var(--danger);
   background: var(--danger-bg);
-  border-color: var(--border);
+}
+
+.link-actions .copy-button:hover,
+.link-actions .copy-button[data-copied="true"] {
+  color: var(--primary);
+  background: rgb(23 23 23 / 0.04);
 }
 
 .link-actions svg,
