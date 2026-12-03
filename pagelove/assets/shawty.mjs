@@ -63,7 +63,9 @@ function renderLink(li, template) {
   const created = li.querySelector("meta[itemprop='created']")?.getAttribute("content") || "";
 
   li.className = "link";
-  li.id = `l-${CSS.escape(code)}`;
+  // The platform now assigns an id from the schema's @key property. Keep a
+  // code fallback for any items created before the fix.
+  if (!li.id) li.id = code;
 
   const clone = template.content.cloneNode(true);
 
@@ -81,7 +83,7 @@ function renderLink(li, template) {
   const copyBtn = clone.querySelector("button[data-copy]");
   copyBtn.dataset.copy = `${location.origin}/s/${encodeURIComponent(code)}`;
 
-  clone.querySelector("button[data-delete]").dataset.delete = code;
+  clone.querySelector("button[data-delete]").dataset.delete = li.id;
 
   li.append(...clone.children);
 }
@@ -157,13 +159,14 @@ document.addEventListener("click", (event) => {
 });
 
 // Delete buttons: send a selector-range DELETE to the composed index page.
-// Because the link elements are stamped from /data/links.html, the platform
-// routes the write to their origin document.
+// The platform assigns an id from the schema's @key property, so the stamped
+// <li> can be selected directly by id. Because the items are stamped from
+// /data/links.html, the platform routes the write to their origin document.
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-delete]");
   if (!button) return;
-  const code = button.dataset.delete;
-  if (!code) return;
+  const id = button.dataset.delete;
+  if (!id) return;
   if (!confirm("Delete this short link?")) return;
   button.disabled = true;
   try {
@@ -171,7 +174,7 @@ document.addEventListener("click", async (event) => {
       method: "DELETE",
       credentials: "same-origin",
       headers: {
-        "Range": `selector=#l-${CSS.escape(code)}`,
+        "Range": `selector=#${CSS.escape(id)}`,
         "Accept": "text/html",
       },
     });
@@ -181,7 +184,7 @@ document.addEventListener("click", async (event) => {
       const message = doc.querySelector('[itemprop="message"]')?.textContent || `Request failed (${res.status})`;
       throw new Error(message);
     }
-    const li = document.getElementById(`l-${CSS.escape(code)}`);
+    const li = document.getElementById(id);
     if (li) {
       li.remove();
       const list = document.querySelector(".links");
