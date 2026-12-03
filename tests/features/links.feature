@@ -11,7 +11,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code">{{run}}</button>
+          <button type="button" class="short-link"><span itemprop="code">{{run}}</span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url">https://example.com/{{run}}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -45,7 +45,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-random">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code"></button>
+          <button type="button" class="short-link"><span itemprop="code"></span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url">https://example.com/{{run}}/random</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -68,7 +68,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-a">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code">{{run}}</button>
+          <button type="button" class="short-link"><span itemprop="code">{{run}}</span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url">https://example.com/a</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -85,7 +85,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-b">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code">{{run}}</button>
+          <button type="button" class="short-link"><span itemprop="code">{{run}}</span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url">https://example.com/b</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -107,7 +107,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}-{{i}}">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code">{{run}}</button>
+          <button type="button" class="short-link"><span itemprop="code">{{run}}</span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url">https://example.com/race</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -131,7 +131,7 @@ Feature: Signed-in link management
       """
       <li itemprop="link" itemscope itemtype="urn:LongURL" id="test-{{run}}">
         <div class="link-main">
-          <button type="button" class="short-link" itemprop="code">{{run}}</button>
+          <button type="button" class="short-link"><span itemprop="code">{{run}}</span></button>
           <div class="link-destination">
             <span class="link-url" itemprop="url"><url></span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
